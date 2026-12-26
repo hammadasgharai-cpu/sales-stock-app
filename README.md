@@ -1,8 +1,8 @@
 <div align="center">
 
-# Sales & Stock Manager
+<img src="banner.svg" alt="Sales & Stock Manager" width="100%"/>
 
-### Sales, stock and udhaar management for small shops and salesmen in Pakistan
+<br/>
 
 [![Live App](https://img.shields.io/badge/Live_App-Open-84cc16?style=for-the-badge&logo=vercel&logoColor=white)](https://hammad-sales-stock.vercel.app)
 [![PWA](https://img.shields.io/badge/Installable-PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://hammad-sales-stock.vercel.app)
@@ -19,6 +19,12 @@
 A mobile-first web app that replaces the paper register for a salesman or small
 shop: daily sales, customer udhaar (credit), product stock, billing and PDF
 reports — with data saved on the server, so every phone sees the same numbers.
+
+## Highlights
+
+| 📱 Installable | ☁️ Server Data | 🔐 PIN Backup | 🧾 Real Totals |
+|---|---|---|---|
+| Chrome se app install, splash screen, full-screen | Har phone par same data, auto daily backup | AES-GCM encrypted file, mobile / Drive save | Bills & payments se auto calculate, fake numbers nahi |
 
 ## Features
 
