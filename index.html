@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sales & Stock Manager</title><meta name="theme-color" content="#0649c8">
+<meta name="description" content="Sales, stock, customers, udhaar aur daily report — mobile app ki tarah install karen.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sales Stock">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow-x:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(165deg,#d9efff,#f2f8ff 42%,#e4f6e6);color:#10234d}
+.app{max-width:660px;width:100%;margin:auto;min-height:100dvh;padding:12px 8px 96px;position:relative}
+body.reports-mode .top,body.reports-mode .syncbar,body.inner-mode .top,body.inner-mode .syncbar{display:none!important}
+body.reports-mode .app,body.inner-mode .app{padding-top:4px}
+#reports .head,body.inner-mode .view .head{margin-top:6px}
+.app:before{content:"";position:fixed;left:-25%;right:-25%;bottom:-22%;height:42%;background:radial-gradient(ellipse at 18% 100%,#8fe3ac99,transparent 62%),radial-gradient(ellipse at 88% 100%,#7fc2ff99,transparent 62%);pointer-events:none}
+svg.ic{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+svg.ic.sm{width:14px;height:14px;vertical-align:-2px}
+.top{position:relative;overflow:hidden;isolation:isolate;min-height:126px;background:radial-gradient(circle at 88% -30%,#7dd3fc88,transparent 42%),radial-gradient(circle at 8% 125%,#4ade8088,transparent 46%),linear-gradient(100deg,#059669 0%,#0891b2 48%,#0649c8 100%);color:#fff;border:1px solid #ffffff55;border-radius:28px;padding:19px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo title gear" "logo date gear";align-items:center;column-gap:15px;row-gap:11px;box-shadow:0 18px 38px #0649c83d,inset 0 1px 0 #ffffff66}
+.top .logo{grid-area:logo}.top>div:nth-child(2){grid-area:title}.top .date{grid-area:date}.top .gear{grid-area:gear}
+.top:before{content:"";position:absolute;z-index:0;width:190px;height:190px;right:-72px;top:-112px;border-radius:50%;background:#ffffff22;border:26px solid #ffffff14}
+.top:after{content:"";position:absolute;z-index:0;inset:0;background:linear-gradient(115deg,transparent 34%,#ffffff26 46%,transparent 58%);transform:translateX(-18%);pointer-events:none}
+.top>*{position:relative;z-index:1}
+.logo{width:64px;height:64px;flex:0 0 auto;background:linear-gradient(145deg,#fff,#dcfce7);border-radius:19px;display:grid;place-items:center;color:#079a4b;box-shadow:0 10px 22px #042f5c33,inset 0 1px 0 #fff}
+.logo svg{width:36px;height:36px}
+.top h1{font-size:22px;line-height:1.15;margin:0;letter-spacing:.15px;font-weight:850;white-space:nowrap;text-shadow:0 2px 10px #042f5c40}.top>div:nth-child(2){min-width:0}.top p{margin:5px 0 0;opacity:.95;font-size:12.5px;font-weight:650;letter-spacing:.25px;white-space:nowrap}
+.date{justify-self:start;white-space:nowrap;background:#fffffff2;color:#123;border:1px solid #ffffff;border-radius:999px;padding:9px 15px;font-weight:800;font-size:12.5px;display:flex;gap:6px;align-items:center;box-shadow:0 8px 18px #042f5c2e}
+.date svg{width:15px;height:15px}
+.gear{width:44px;height:44px;flex:0 0 auto;background:#ffffff24;border:1px solid #ffffff55;border-radius:50%;color:#fff;padding:0;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff66;backdrop-filter:blur(6px)}
+.gear svg{width:22px;height:22px}
+.syncbar{position:relative;display:flex;align-items:center;gap:7px;font-size:11.5px;color:#41567e;margin:9px 3px 0;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#f5a623}.dot.ok{background:#12a150}.dot.bad{background:#d92d20}
+.view{display:none;position:relative}.view.active{display:block;animation:fade .22s}@keyframes fade{from{opacity:0;transform:translateY(5px)}}
+.head{display:flex;align-items:center;gap:11px;margin:18px 2px 13px}
+.head .hic{width:46px;height:46px;border-radius:50%;background:#d8ecff;display:grid;place-items:center;color:#0b63ce}
+.head .hic svg{width:22px;height:22px}
+.head h2{margin:0;font-size:23px}.head p{margin:2px 0 0;color:#66779a;font-size:12.5px}
+.add{margin-left:auto;background:linear-gradient(180deg,#17b455,#078a3d);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13.5px;box-shadow:0 7px 16px #078a3d40;display:flex;gap:5px;align-items:center}
+.add svg{width:15px;height:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px;width:100%}
+.card{background:#ffffffef;border:1px solid #dbe8fa;border-radius:17px;padding:14px;box-shadow:0 7px 20px #315a9a12}
+.stat{display:flex;min-width:0;overflow:hidden;gap:10px;align-items:center;padding:14px 13px}
+.stat .si{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#eef5ff;color:#10234d}
+.stat small{color:#3d4f73;font-size:12.5px}.stat b{display:block;font-size:16.5px;margin-top:2px}
+.stat .chev{margin-left:auto;color:#7b8cab}
+.section{margin-top:20px}.section h3{font-size:19px;margin:0;display:flex;gap:8px;align-items:center}
+.rowhead{display:flex;justify-content:space-between;align-items:center}
+.link{color:#0874d1;font-weight:800;background:none;border:0;font-size:13px}
+.activity,.item{min-width:0;background:#ffffffef;border:1px solid #dbe8fa;border-radius:16px;padding:12px 13px;margin-top:10px;display:flex;gap:11px;align-items:center;box-shadow:0 5px 15px #315a9a0d}
+.activity .ai,.avatar{width:36px;height:36px;border-radius:50%;background:#e8f1ff;display:grid;place-items:center;color:#0b63ce;flex:0 0 auto}
+.avatar{background:#dbeafe}
+.activity b,.item b{font-size:15px}.muted{color:#687b9e;font-size:12.5px;margin-top:2px;line-height:1.45}
+.time{margin-left:auto;color:#52658a;font-size:12px;white-space:nowrap}
+.pdf{width:100%;margin-top:15px;background:#fff;border:1px solid #dbe8fa;border-radius:16px;padding:14px;font-size:15.5px;font-weight:800;color:#10234d;display:flex;align-items:center;gap:11px}
+.pdf span:last-child{margin-left:auto;color:#7b8cab}
+.searchwrap{position:relative}.searchwrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#7b8cab;width:17px;height:17px}
+.search{width:100%;border:1px solid #d5e3f5;background:#fff;border-radius:999px;padding:13px 16px 13px 42px;font-size:14.5px;outline:none;box-shadow:0 4px 13px #315a9a0c}
+.badge{margin-left:auto;background:#dcf7e4;color:#078a3d;border-radius:999px;padding:5px 9px;font-weight:800;font-size:11.5px;white-space:nowrap}
+.badge.red{background:#ffe3e3;color:#c62828}
+.chev{color:#52658a;display:grid;place-items:center}
+.prodimg{width:66px;height:50px;border-radius:10px;object-fit:cover;background:#fff;flex:0 0 auto;border:1px solid #eef2f8}
+.vdiv{width:1px;align-self:stretch;background:#e1eaf6}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(620px,calc(100% - 12px));background:#fffffff4;border:1px solid #dbe8fa;border-radius:24px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px 6px;box-shadow:0 13px 32px #315a9a28;z-index:20}
+.nav button{background:none;border:0;color:#52658a;font-weight:700;font-size:11.5px;padding:4px 1px 5px;display:grid;justify-items:center;gap:2px}
+.nav button svg{width:21px;height:21px}
+.nav button.active{color:#0649c8;box-shadow:inset 0 -3px 0 #0649c8}
+.fab{position:fixed;right:max(16px,calc(50% - 242px));bottom:100px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(180deg,#17b455,#078a3d);color:#fff;display:grid;place-items:center;box-shadow:0 11px 24px #078a3d50;z-index:19}
+.fab svg{width:26px;height:26px}
+.sheetbg{display:none;position:fixed;inset:0;background:#10234d66;z-index:30;align-items:flex-end;justify-content:center}
+.sheetbg.open{display:flex}
+.sheet{background:#fff;width:min(520px,100%);max-height:93dvh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;animation:up .22s}
+@keyframes up{from{transform:translateY(36px);opacity:.5}}
+.sheet h3{font-size:21px;margin:0 0 6px;color:#0b3d91}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:13.5px}
+input,select,textarea{width:100%;border:1.5px solid #cbd9ee;border-radius:13px;padding:12px;font-size:15px;background:#f8fbff;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:#0649c8}
+.save{width:100%;margin-top:16px;background:#123a8f;color:#fff;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800}
+.ghost{width:100%;margin-top:9px;background:#eef5ff;color:#0649c8;border:0;border-radius:14px;padding:12px;font-weight:800;font-size:14px}
+.danger{color:#c62828;background:#ffecec}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.seg button{padding:11px;border-radius:12px;border:1px solid #cbd9ee;background:#f8fbff;font-weight:800}
+.seg button.on{background:#dcf7e4;color:#078a3d;border-color:#17b455}
+.seg button.on.red{background:#ffe3e3;color:#c62828;border-color:#f0a3a3}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:13px;overflow:hidden}
+th,td{padding:9px;text-align:left;border-bottom:1px solid #e4edf9;font-size:12.5px}th{background:#eef5ff}
+.setrow{display:flex;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid #e4edf9;cursor:pointer}
+.setrow:last-child{border-bottom:0}
+.setrow .si{color:#0b63ce;display:grid;place-items:center}
+.setrow b{display:block;font-size:14.5px}.setrow small{color:#687b9e;font-size:12px}
+.setrow .end{margin-left:auto;color:#7b8cab;font-size:12.5px;display:flex;align-items:center;gap:4px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);background:#10234d;color:#fff;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:50;font-weight:700;font-size:13.5px;max-width:92%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.empty{text-align:center;color:#687b9e;padding:24px;font-size:14px}
+.pinDots{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.pinDots i{width:13px;height:13px;border-radius:50%;background:#d5e3f5}.pinDots i.on{background:#123a8f}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.keypad button{padding:15px;font-size:19px;font-weight:700;border:1px solid #dbe8fa;background:#f8fbff;border-radius:14px;color:#10234d}
+.keypad button.next{background:#123a8f;color:#fff}
+.billitem{display:grid;grid-template-columns:1fr 74px 34px;gap:8px;margin-top:8px;align-items:center}
+.billitem button{border:0;background:#ffecec;color:#c62828;border-radius:10px;padding:11px 0;font-weight:800}
+.warn{background:#fff7e0;border:1px solid #f2d38a;color:#7a5a00;border-radius:13px;padding:11px 13px;font-size:12.5px;margin-top:12px;line-height:1.5}
+code.sql{display:block;background:#0f2044;color:#d7e6ff;border-radius:12px;padding:12px;font-size:11px;white-space:pre-wrap;word-break:break-word;margin-top:9px}
+@media(max-width:480px){.app{padding:10px 6px 96px}.top{min-height:118px;padding:17px 15px;column-gap:12px;row-gap:10px;border-radius:25px}.top h1{font-size:19px}.top p{font-size:11px;margin-top:4px}.logo{width:58px;height:58px;border-radius:17px}.logo svg{width:33px;height:33px}.date{font-size:11.5px;padding:8px 13px}.gear{width:40px;height:40px}.syncbar{font-size:10.5px}#adminState{white-space:nowrap}.head h2{font-size:20px}.add{font-size:12px;padding:9px 11px}}
+@media(max-width:380px){.top{column-gap:10px;padding:16px 12px;min-height:112px}.logo{width:52px;height:52px}.logo svg{width:30px;height:30px}.top h1{font-size:16.5px}.top p{font-size:10px}.date{padding:7px 11px;font-size:10.5px}.gear{width:36px;height:36px}.gear svg{width:20px;height:20px}}
+/* ---- Splash screen (5 second, tap se skip) ---- */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;padding:24px;background:radial-gradient(circle at 85% -10%,#7dd3fc66,transparent 45%),radial-gradient(circle at 5% 110%,#4ade8066,transparent 48%),linear-gradient(150deg,#059669,#0891b2 48%,#0649c8);transition:opacity .45s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 22px 44px #042f5c55;animation:splashPop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes splashPop{from{transform:scale(.7);opacity:0}}
+#splash h1{margin:14px 0 0;font-size:27px;letter-spacing:.2px;text-shadow:0 3px 14px #042f5c55}
+#splash p{margin:2px 0 0;opacity:.92;font-weight:650;font-size:13.5px;letter-spacing:.4px}
+.splashbar{width:min(230px,70vw);height:6px;border-radius:99px;background:#ffffff38;margin-top:26px;overflow:hidden}
+.splashbar i{display:block;height:100%;width:0;border-radius:99px;background:#fff;animation:splashLoad 5s linear forwards}
+@keyframes splashLoad{to{width:100%}}
+#splash small{margin-top:14px;opacity:.75;font-weight:600}
+/* ---- Install banner ---- */
+#installBar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:92px;width:min(620px,calc(100% - 16px));z-index:25;background:#10234d;color:#fff;border-radius:18px;padding:13px 14px;align-items:center;gap:11px;box-shadow:0 16px 36px #10234d55}
+#installBar.show{display:flex}
+#installBar img{width:44px;height:44px;border-radius:12px}
+#installBar b{display:block;font-size:14.5px}#installBar small{opacity:.85;font-size:12px}
+#installBar .go{margin-left:auto;background:#17b455;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:850}
+#installBar .x{background:none;border:0;color:#fff;font-size:18px;padding:4px}
+@media print{#splash,#installBar,.nav,.fab,.top,.add,.searchwrap,.syncbar{display:none!important}.app{padding:0}.view{display:none!important}#reports{display:block!important}}
+</style></head><body>
+<div id="splash" onclick="hideSplash()" role="button" aria-label="App khul rahi hai">
+ <img src="icons/icon-512.png" alt="Sales &amp; Stock Manager">
+ <h1>Sales &amp; Stock Manager</h1>
+ <p>Real Time &bull; Smart &bull; Professional</p>
+ <div class="splashbar"><i></i></div>
+ <small>App khul rahi hai&hellip; tap kar ke aage barhen</small>
+</div>
+<div class="app">
+<header class="top">
+ <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/><path d="M4 6l6-3 5 4 5-4" stroke="#0649c8"/></svg></div>
+ <div><h1>Sales &amp; Stock Manager</h1><p>Real Time • Smart • Professional</p></div>
+ <button class="date" id="dateBtn"></button>
+ <button class="gear" onclick="show('settings')" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg></button>
+</header>
+<div class="syncbar"><span class="dot" id="syncDot"></span><span id="syncText">Data load ho raha hai…</span><span style="margin-left:auto" id="adminState"></span></div>
+
+<section id="home" class="view active"><div class="grid" id="stats"></div>
+<div class="section"><div class="rowhead"><h3><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Daily Activity</h3><button class="link" onclick="show('reports')">View All ›</button></div>
+<div id="activity"></div>
+<button class="pdf" onclick="show('reports');setTimeout(()=>window.print(),350)"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>PDF Report<span>›</span></button></div></section>
+
+<section id="customers" class="view">
+<div class="head"><div class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></div>
+<div><h2>Customers</h2><p>Manage your customers easily</p></div>
+<button class="add" onclick="guard(openCustomer)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Customer</button></div>
+<div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="search" id="custSearch" placeholder="Search Customer..." oninput="render()"></div>
+<div id="custList"></div></section>
+
+<section id="products" class="view">
+<div class="head"><div class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></div>
+<div><h2>Products</h2><p>Manage your products easily</p></div>
+<button class="add" onclick="guard(openProduct)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Product</button></div>
+<div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="search" id="prodSearch" placeholder="Search Product..." oninput="render()"></div>
+<div id="prodList"></div></section>
+
+<section id="reports" class="view">
+<div id="report"></div></section>
+
+<section id="settings" class="view">
+<div class="head"><div class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></div>
+<div><h2>Settings</h2><p>Manage your app settings</p></div></div>
+<div id="settingsBody"></div></section>
+</div>
+
+<button class="fab" title="New Sale / Bill" onclick="guard(()=>openSale())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M11 8v8M15 8v8M18 8v5"/></svg></button>
+<nav class="nav">
+<button data-v="home" class="active" onclick="show('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 11 9-8 9 8M5.5 9.5V21h13V9.5"/></svg>Home</button>
+<button data-v="customers" onclick="show('customers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg>Customers</button>
+<button data-v="products" onclick="show('products')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>Products</button>
+<button data-v="reports" onclick="show('reports')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Reports</button>
+</nav>
+
+<div id="installBar"><img src="icons/icon-192.png" alt=""><div><b>App Install Karna</b><small>Phone ki home screen par app ban jayegi</small></div><button class="go" onclick="installApp()">Install</button><button class="x" onclick="dismissInstall()" aria-label="Band karen">&#10005;</button></div>
+<div class="sheetbg" id="sheetbg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="restoreFile" accept=".json" hidden onchange="restoreFile(event)">
+<input type="file" id="importProdFile" accept=".json" hidden onchange="importProducts(event)">
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'PKR '+Number(n||0).toLocaleString('en-PK');
+const rs=n=>'Rs. '+Number(n||0).toLocaleString('en-PK');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nowTime=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ cart:'<svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.5 1.1h7.9a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>',
+ check:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#12a150" stroke="none"/><path d="m8.5 12.5 2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.4"/></svg>',
+ handIn:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M12 4.5v3M10.8 5.2h2.4M3 17c3-1 5-1 7 .5 1.2.9 3 1 4.5.2l3.2-1.7a1.6 1.6 0 0 1 1.5 2.7l-3.4 2.1c-2.4 1.5-5.6 1.6-8.2.3L3 19Z"/></svg>',
+ handOut:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M12 4.5v3M3 13c3 1 5 1 7-.5 1.2-.9 3-1 4.5-.2l3.2 1.7a1.6 1.6 0 0 1-1.5 2.7l-3.4-2.1c-2.4-1.5-5.6-1.6-8.2-.3L3 13Z" transform="translate(0 3)"/></svg>',
+ wallet:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor"/></svg>',
+ shop:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 6l1.5-3h15L21 6c0 2-1.5 3.5-3.5 3.5S14 8 14 6c0 2-1.5 3.5-3.5 3.5S7 8 7 6c0 2-1.5 3.5-3.5 3.5S3 8 3 6Z"/><path d="M9.5 20v-6h5v6"/></svg>',
+ card:'<svg class="ic" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>',
+ back:'<svg class="ic" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ user:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg>',
+ box:'<svg class="ic sm" viewBox="0 0 24 24"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+ cloud:'<svg class="ic sm" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.3 10 3.8 3.8 0 0 1 17.5 18Z"/></svg>',
+ chev:'<svg class="ic" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
+ up:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+ down:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+ trash:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+ star:'<svg class="ic" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/></svg>',
+ shield:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6Z"/><path d="m9 12 2 2 4-4.5"/></svg>',
+ lock:'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ db:'<svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'
+};
+function seed(){const t=today();return{
+ shop:{name:'',type:'Salesman'},
+ customers:[
+  {id:1,name:'Ali Traders',phone:'',route:'',balance:2500},
+  {id:2,name:'Bilal Store',phone:'',route:'',balance:1000},
+  {id:3,name:'Ahmed Traders',phone:'',route:'',balance:0},
+  {id:4,name:'XYZ Mart',phone:'',route:'',balance:750},
+  {id:5,name:'Sana Store',phone:'',route:'',balance:500}],
+ products:[
+  {id:1,name:'Marie Biscuits',img:'img/marie.jpg',box:250,carton:2500,stock:50},
+  {id:2,name:'Cake',img:'img/cake.jpg',box:200,carton:1800,stock:80},
+  {id:3,name:'Lays Chips',img:'img/lays.jpg',box:150,carton:1200,stock:100},
+  {id:4,name:'Tapal Tea',img:'img/tapal.jpg',box:300,carton:3000,stock:40},
+  {id:5,name:'Pepsi 1.5L',img:'img/pepsi.jpg',box:180,carton:1500,stock:60}],
+ sales:[
+  {id:11,customerId:1,customer:'Ali Traders',items:[{name:'Marie Biscuits',qty:20,rate:250}],total:5000,paid:5000,date:t,time:'10:15 AM'},
+  {id:12,customerId:2,customer:'Bilal Store',items:[{name:'Tapal Tea',qty:10,rate:300}],total:3000,paid:2000,date:t,time:'11:30 AM'}],
+ payments:[{id:21,customerId:2,customer:'Bilal Store',amount:1000,date:t,time:'11:45 AM'}],
+ activity:[
+  {icon:'cart',title:'Sale Completed',sub:'Ali Traders • PKR 5,000',time:'10:15 AM'},
+  {icon:'card',title:'Payment Received',sub:'Bilal Store • PKR 1,000',time:'11:45 AM'}]
+}}
+let db=JSON.parse(localStorage.getItem('salesStockDB2')||'null')||seed();
+let token=localStorage.getItem('salesStockToken')||'';
+let serverOk=false,isDefaultPin=false,balType='Jama',pinBuf='',pinCb=null,saving=false;
+function setSync(state,text){$('syncDot').className='dot '+(state||'');$('syncText').textContent=text;
+ $('adminState').textContent=token?'Admin login hai':'Admin login nahi';}
+async function loadServer(){
+ try{
+  const r=await fetch('/api/store',{cache:'no-store'});const j=await r.json();
+  if(!r.ok)throw new Error(j.error||'server error');
+  serverOk=true;isDefaultPin=!!j.isDefaultPin;
+  if(j.db&&j.db.customers){db=j.db;localStorage.setItem('salesStockDB2',JSON.stringify(db));}
+  setSync('ok','Server par data save hai — har phone par same');
+ }catch(e){serverOk=false;setSync('bad','Server connect nahi — data is phone mein save hai');}
+ render();
+}
+async function save(){
+ localStorage.setItem('salesStockDB2',JSON.stringify(db));
+ if(!token||saving)return; saving=true;
+ try{
+  const r=await fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',token,db})});
+  const j=await r.json(); if(!r.ok)throw new Error(j.error||'save fail');
+  serverOk=true;setSync('ok','Server par save ho gaya • '+nowTime());
+ }catch(e){setSync('bad','Server save nahi hua — phone mein save hai');}
+ saving=false;
+}
+function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function show(v){document.body.classList.toggle('reports-mode',v==='reports');document.body.classList.toggle('inner-mode',v!=='home');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));window.scrollTo(0,0);render()}
+function openSheet(h){$('sheet').innerHTML=h;$('sheetbg').classList.add('open')}
+function closeSheet(){$('sheetbg').classList.remove('open')}
+function totals(){
+ const t=today(),sales=db.sales.filter(s=>s.date===t),pays=db.payments.filter(p=>p.date===t);
+ const sale=sales.reduce((a,s)=>a+s.total,0),paid=sales.reduce((a,s)=>a+s.paid,0);
+ const aaya=pays.reduce((a,p)=>a+p.amount,0);
+ return{sale,received:paid,aaya,diya:sale-paid,cash:paid+aaya,shops:new Set(sales.map(s=>s.customerId)).size,sales,pays};
+}
+function custSales(id){return db.sales.filter(s=>s.customerId===id).reduce((a,s)=>a+s.total,0)}
+function render(){
+ $('dateBtn').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' ⌄';
+ const t=totals();
+ $('stats').innerHTML=[['cart','Total Sale',money(t.sale)],['check','Received',money(t.received)],['handIn','Udhaar Aaya',money(t.aaya)],['handOut','Udhaar Diya',money(t.diya)],['wallet','Total Cash',money(t.cash)],['shop','Shops Visited',t.shops]]
+ .map(x=>`<div class="card stat"><div class="si">${ICON[x[0]]}</div><div><small>${x[1]}</small><b>${x[2]}</b></div><span class="chev">${ICON.chev}</span></div>`).join('');
+ $('activity').innerHTML=db.activity.slice(0,8).map(a=>`<div class="activity"><div class="ai">${ICON[a.icon]||ICON.cart}</div><div><b>${esc(a.title)}</b><div class="muted">${esc(a.sub)}</div></div><div class="time">${esc(a.time)}</div></div>`).join('')||'<div class="empty">No activity</div>';
+ const q=($('custSearch').value||'').toLowerCase();
+ $('custList').innerHTML=db.customers.filter(c=>(c.name+' '+(c.phone||'')).toLowerCase().includes(q)).map(c=>`
+  <div class="item" onclick="customerDetail(${c.id})"><div class="avatar">${ICON.user}</div>
+  <div><b>${esc(c.name)}</b><div class="muted">${ICON.cart.replace('class="ic"','class="ic sm"')} Total Sales: ${money(custSales(c.id))}</div>
+  <div class="muted">${ICON.wallet.replace('class="ic"','class="ic sm"')} Balance: ${money(c.balance||0)}</div></div>
+  <span class="badge ${c.balance>0?'red':''}">${c.balance>0?'Udhaar '+rs(c.balance):'● Active'}</span><span class="chev">${ICON.chev}</span></div>`).join('')||'<div class="empty">Customer nahi mila</div>';
+ const pq=($('prodSearch').value||'').toLowerCase();
+ $('prodList').innerHTML=db.products.filter(p=>p.name.toLowerCase().includes(pq)).map(p=>`
+  <div class="item" onclick="productDetail(${p.id})"><img class="prodimg" src="${esc(p.img||'')}" onerror="this.style.display='none'" alt="">
+  <div class="vdiv"></div>
+  <div><b>${esc(p.name)}</b><div class="muted">${ICON.box} Box Price: ${money(p.box)}</div>
+  <div class="muted">${ICON.cloud} Cotton Rate: ${money(p.carton)} &nbsp;|&nbsp; <b style="color:#0874d1;font-size:12.5px">Stock: ${p.stock}</b></div></div>
+  <span class="badge ${p.stock<=0?'red':''}">● ${p.stock>0?'In Stock':'Out of Stock'}</span><span class="chev">${ICON.chev}</span></div>`).join('')||'<div class="empty">Product nahi mila</div>';
+ renderReport(t); renderSettings();
+}
+function renderReport(t){
+ const items={};
+ t.sales.forEach(s=>s.items.forEach(i=>{items[i.name]=items[i.name]||{qty:0,amt:0};items[i.name].qty+=i.qty;items[i.name].amt+=i.qty*i.rate}));
+ $('report').innerHTML=`<div class="card" style="padding:0;overflow:hidden">
+ <div style="background:#123a8f;color:#fff;padding:15px 17px;display:flex;justify-content:space-between;gap:10px">
+  <div><small>${esc(db.shop.name||'Salesman')}</small><h3 style="margin:3px 0;font-size:19px">Daily Sales Report</h3></div>
+  <div style="text-align:right"><small>Date: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</small><br><small>Generated: ${nowTime()}</small></div></div>
+ <div style="padding:15px 17px"><div class="grid" style="margin-top:0">
+ ${[['Total Sale',rs(t.sale),'#0649c8'],['Received',rs(t.received),'#078a3d'],['Udhaar Aaya',rs(t.aaya),'#078a3d'],['Udhaar Diya',rs(t.diya),'#c62828'],['Total Cash',rs(t.cash),'#0649c8'],['Shops Visited',t.shops,'#10234d']]
+ .map(x=>`<div style="background:#f4f8fd;border-radius:10px;padding:10px 12px"><small style="color:#687b9e">${x[0]}</small><b style="display:block;color:${x[2]};font-size:17px;margin-top:2px">${x[1]}</b></div>`).join('')}
+ </div>
+ <h3 style="margin:18px 0 9px;font-size:16px">Items Sold (${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})})</h3>
+ ${Object.keys(items).length?`<table><tr><th>Item</th><th>Total Qty</th><th>Total Amount</th></tr>
+ ${Object.entries(items).map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.qty}</td><td>${rs(v.amt)}</td></tr>`).join('')}</table>`:'<div class="empty">—</div>'}
+ </div></div>
+ <button class="pdf" onclick="window.print()"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>PDF Report Download / Print<span>›</span></button>`;
+}
+function supaCfg(){try{return JSON.parse(localStorage.getItem('salesStockSupa')||'null')}catch(e){return null}}
+function renderSettings(){
+ const s=supaCfg();
+ $('settingsBody').innerHTML=`
+ ${isDefaultPin&&token?'<div class="warn"><b>Admin PIN abhi default 1234 hai.</b> Neeche Admin section se apna PIN lazmi change karen, warna koi bhi data change kar sakta hai.</div>':''}
+ <div class="card" style="margin-top:13px"><h3 style="margin:0 0 4px;font-size:15px;color:#52658a">SHOP PROFILE</h3>
+ <label>Account Type</label><div class="seg">
+ <button class="${db.shop.type==='Shop'?'on':''}" onclick="guard(()=>setType('Shop'))">Shop</button>
+ <button class="${db.shop.type!=='Shop'?'on':''}" onclick="guard(()=>setType('Salesman'))">Salesman</button></div>
+ <label>${db.shop.type==='Shop'?'Shop':'Salesman'} Name</label><input id="shopName" value="${esc(db.shop.name||'')}" placeholder="Name likhen">
+ <button class="save" onclick="guard(saveShop)">Save</button></div>
+
+ <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:15px;color:#52658a">ADMIN</h3>
+ <div class="setrow" onclick="${token?'logoutAdmin()':'guard(()=>{closeSheet();render();toast(\'Admin login ho gaya\')})'}"><div class="si">${ICON.lock}</div>
+ <div><b>${token?'Admin Logout':'Admin Login'}</b><small>${token?'Product add/remove, price, backup — sab open hai':'PIN dal kar product add/remove karen'}</small></div><span class="end">${ICON.chev}</span></div>
+ <div class="setrow" onclick="guard(changePinSheet)"><div class="si">${ICON.shield}</div>
+ <div><b>Change Admin PIN</b><small>Default 1234 ko apne PIN se badlen</small></div><span class="end">${ICON.chev}</span></div></div>
+
+ <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:15px;color:#52658a">APP</h3>
+ <div class="setrow" onclick="installApp()"><div class="si">${ICON.down}</div>
+ <div><b>${isStandalone()?'App Installed Hai':'App Install Karna'}</b><small>${isStandalone()?'Home screen se khul rahi hai':'Chrome ke 3 dots (&#8942;) se bhi install ho jati hai'}</small></div><span class="end">${isStandalone()?'&#10003;':''} ${ICON.chev}</span></div></div>
+
+ <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:15px;color:#52658a">DATA &amp; BACKUP</h3>
+ <div class="setrow" onclick="guard(serverBackups)"><div class="si">${ICON.up}</div>
+ <div><b>Server Backup</b><small>Har save par auto backup — purana backup restore karen</small></div><span class="end">${serverOk?'On':'Off'} ${ICON.chev}</span></div>
+ <div class="setrow" onclick="backupDownload()"><div class="si">${ICON.down}</div>
+ <div><b>Backup Lena</b><small>4 digit PIN dalen, file mobile / Google Drive mein save karen</small></div><span class="end">${ICON.chev}</span></div>
+ <div class="setrow" onclick="$('restoreFile').click()"><div class="si">${ICON.up}</div>
+ <div><b>Restore Data</b><small>Backup file se data wapas</small></div><span class="end">${ICON.chev}</span></div>
+ <div class="setrow" onclick="exportProducts()"><div class="si">${ICON.down}</div>
+ <div><b>Export Products</b><small>${db.products.length} saved</small></div><span class="end">${ICON.chev}</span></div>
+ <div class="setrow" onclick="guard(()=>$('importProdFile').click())"><div class="si">${ICON.up}</div>
+ <div><b>Import Products</b><small>Products file se add karen</small></div><span class="end">${ICON.chev}</span></div>
+ <div class="setrow" onclick="guard(resetAll)"><div class="si" style="color:#c62828">${ICON.trash}</div>
+ <div><b>Reset All Data</b><small style="color:#c62828">This will clear all data</small></div><span class="end">${ICON.chev}</span></div></div>
+
+ <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:15px;color:#52658a">SUPABASE BACKUP</h3>
+ <div class="setrow" onclick="guard(supaSheet)"><div class="si">${ICON.db}</div>
+ <div><b>${s?'Supabase Connected':'Supabase Connect Karna'}</b><small>${s?esc(s.url):'Apna Supabase URL + anon key dalen, data wahan bhi backup hoga'}</small></div>
+ <span class="end">${s?'● On':'Off'} ${ICON.chev}</span></div>
+ ${s?`<div class="setrow" onclick="guard(supaPush)"><div class="si">${ICON.up}</div><div><b>Supabase par Backup Bhejen</b><small>Abhi ka sara data Supabase mein</small></div><span class="end">${ICON.chev}</span></div>
+ <div class="setrow" onclick="guard(supaPull)"><div class="si">${ICON.down}</div><div><b>Supabase se Restore</b><small>Sab se naya backup wapas layen</small></div><span class="end">${ICON.chev}</span></div>`:''}
+ </div>
+
+ <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:15px;color:#52658a">LANGUAGE &amp; CURRENCY</h3>
+ <label>Language</label><select><option>English</option><option>Urdu</option></select>
+ <label>Currency</label><select><option>PKR (Rs.)</option></select></div>
+
+ <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:15px;color:#52658a">ABOUT</h3>
+ <div class="setrow"><div class="si">${ICON.star}</div><div><b>App Version</b></div><span class="end">v3.0.0</span></div>
+ <div class="setrow"><div class="si">${ICON.shield}</div><div><b>Developer</b></div><span class="end">Sales &amp; Stock Manager</span></div></div>
+ <div class="card" style="margin-top:14px;background:#dcf7e4;border-color:#b7e8c6"><b>${ICON.shield} Your Data is Safe</b>
+ <div class="muted">Server auto-backup ${serverOk?'on hai':'abhi connect nahi'}${s?', Supabase backup bhi on hai':''}. Regular backup recommended hai.</div></div>`;
+}
+function setType(x){db.shop.type=x;save();render()}
+function saveShop(){db.shop.name=$('shopName').value.trim();save();toast('Shop profile save ho gaya')}
+function logoutAdmin(){token='';localStorage.removeItem('salesStockToken');setSync(serverOk?'ok':'bad',$('syncText').textContent);render();toast('Admin logout ho gaya')}
+
+/* ---- Admin PIN (keypad, pic jaisa) ---- */
+function guard(cb){if(token){cb();return}pinCb=cb;pinBuf='';pinSheet('Admin PIN dalen','Product add/remove aur data change ke liye admin login lazmi hai.')}
+function pinSheet(title,sub){
+ openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h3>${title}</h3><button class="link" onclick="closeSheet()">Cancel</button></div>
+ <p class="muted">${sub}</p><div class="pinDots" id="pinDots">${'<i></i>'.repeat(8)}</div>
+ <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinKey('${n}')">${n}</button>`).join('')}
+ <button onclick="pinKey('del')">⌫</button><button onclick="pinKey('0')">0</button>
+ <button class="next" onclick="pinSubmit()">Next</button></div>`);
+ pinDots();
+}
+function pinDots(){document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))}
+function pinKey(k){if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<8)pinBuf+=k;pinDots()}
+async function pinSubmit(){
+ if(pinBuf.length<4)return toast('PIN kam az kam 4 digits');
+ try{
+  const r=await fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',pin:pinBuf})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'PIN ghalat hai');
+  token=j.token;isDefaultPin=!!j.isDefaultPin;localStorage.setItem('salesStockToken',token);
+  closeSheet();setSync('ok','Admin login ho gaya — data server par save hoga');render();
+  const cb=pinCb;pinCb=null;if(cb)cb();
+  if(isDefaultPin)setTimeout(()=>toast('PIN abhi 1234 hai — Settings se change karen'),600);
+ }catch(e){pinBuf='';pinDots();toast(e.message)}
+}
+function changePinSheet(){
+ openSheet(`<h3>Change Admin PIN</h3><label>Purana PIN</label><input id="oldPin" type="password" inputmode="numeric" maxlength="8">
+ <label>Naya PIN (4-8 digits)</label><input id="newPin" type="password" inputmode="numeric" maxlength="8">
+ <label>Naya PIN dobara</label><input id="newPin2" type="password" inputmode="numeric" maxlength="8">
+ <button class="save" onclick="changePin()">PIN Change Karna</button><button class="ghost" onclick="closeSheet()">Cancel</button>`);
+}
+async function changePin(){
+ if($('newPin').value!==$('newPin2').value)return toast('Naya PIN dono jagah same likhen');
+ try{
+  const r=await fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action:'change-pin',token,oldPin:$('oldPin').value,newPin:$('newPin').value})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'PIN change nahi hua');
+  token=j.token;isDefaultPin=false;localStorage.setItem('salesStockToken',token);
+  closeSheet();render();toast('Admin PIN change ho gaya');
+ }catch(e){toast(e.message)}
+}
+/* ---- Customers ---- */
+function openCustomer(){balType='Jama';openSheet(`<h3>Add Customer</h3>
+<label>Customer Name *</label><input id="cName" placeholder="Customer Name">
+<label>Phone Number (Optional)</label><input id="cPhone" inputmode="tel" placeholder="Phone Number">
+<label>Routes (Optional)</label><select id="cRoute"><option>No Route</option><option>Route 1</option><option>Route 2</option><option>Route 3</option><option>Route 4</option></select>
+<label>Opening Balance (Optional)</label><input id="cBal" type="number" value="0">
+<div class="seg"><button id="jamaBtn" class="on" onclick="setBal('Jama')">Jama</button><button id="udBtn" onclick="setBal('Udhaar')">Udhaar</button></div>
+<button class="save" onclick="addCustomer()">Save</button><button class="ghost" onclick="closeSheet()">Cancel</button>`)}
+function setBal(x){balType=x;$('jamaBtn').classList.toggle('on',x==='Jama');$('udBtn').classList.toggle('on',x==='Udhaar');$('udBtn').classList.toggle('red',x==='Udhaar')}
+function addCustomer(){const n=$('cName').value.trim();if(!n)return toast('Customer name likhen');
+ const b=Number($('cBal').value||0);
+ db.customers.unshift({id:Date.now(),name:n,phone:$('cPhone').value.trim(),route:$('cRoute').value,balance:balType==='Udhaar'?b:-b});
+ db.activity.unshift({icon:'user',title:'New Customer',sub:n,time:nowTime()});
+ save();closeSheet();show('customers');toast('Customer add ho gaya')}
+function customerDetail(id){const c=db.customers.find(x=>x.id===id);if(!c)return;
+ const bills=db.sales.filter(s=>s.customerId===id).slice(0,6);
+ openSheet(`<h3>${esc(c.name)}</h3><p class="muted">Phone: ${esc(c.phone||'-')} • Route: ${esc(c.route||'No Route')}</p>
+ <div class="grid"><div class="card"><small>Total Sales</small><b style="display:block;font-size:18px;margin-top:2px">${money(custSales(id))}</b></div>
+ <div class="card"><small>Balance / Udhaar</small><b style="display:block;font-size:18px;margin-top:2px;color:${c.balance>0?'#c62828':'#078a3d'}">${money(c.balance||0)}</b></div></div>
+ ${bills.length?`<h3 style="font-size:16px;margin:17px 0 8px;color:#10234d">Recent Bills</h3><table><tr><th>Date</th><th>Total</th><th>Paid</th><th>Udhaar</th></tr>
+ ${bills.map(s=>`<tr><td>${s.date}</td><td>${rs(s.total)}</td><td>${rs(s.paid)}</td><td>${rs(s.total-s.paid)}</td></tr>`).join('')}</table>`:''}
+ <label>Payment Jama Karna (Rs.)</label><input id="payAmt" type="number" placeholder="Amount">
+ <button class="save" onclick="guard(()=>receivePayment(${id}))">Payment Received</button>
+ <button class="ghost" onclick="guard(()=>openSale(${id}))">New Sale / Bill</button>
+ ${c.phone?`<a href="https://wa.me/${c.phone.replace(/\D/g,'').replace(/^0/,'92')}" target="_blank" style="text-decoration:none"><button class="ghost">WhatsApp Message</button></a>`:''}
+ <button class="ghost danger" onclick="guard(()=>deleteCustomer(${id}))">Delete Customer (Admin)</button>
+ <button class="ghost" onclick="closeSheet()">Close</button>`)}
+function receivePayment(id){const a=Number($('payAmt').value||0);if(a<=0)return toast('Amount likhen');
+ const c=db.customers.find(x=>x.id===id);c.balance=(c.balance||0)-a;
+ db.payments.unshift({id:Date.now(),customerId:id,customer:c.name,amount:a,date:today(),time:nowTime()});
+ db.activity.unshift({icon:'card',title:'Payment Received',sub:c.name+' • '+money(a),time:nowTime()});
+ save();closeSheet();render();toast('Payment jama ho gayi')}
+function deleteCustomer(id){if(!confirm('Customer delete karen? Us ke bills report mein rahenge.'))return;
+ db.customers=db.customers.filter(x=>x.id!==id);save();closeSheet();render();toast('Customer delete ho gaya')}
+
+/* ---- Products (Admin add / edit / remove) ---- */
+let prodPhoto='';
+function openProduct(){prodPhoto='';openSheet(`<h3>Add Product (Admin)</h3>
+<label>Product Name *</label><input id="pName" placeholder="Product name">
+<label>Product Photo (Optional)</label><input type="file" accept="image/*" onchange="photoPick(event)">
+<div id="photoPrev"></div>
+<label>Box Price (PKR)</label><input id="pBox" type="number" placeholder="250">
+<label>Cotton / Carton Rate (PKR)</label><input id="pCarton" type="number" placeholder="2500">
+<label>Stock (Boxes)</label><input id="pStock" type="number" value="0">
+<button class="save" onclick="addProduct()">Save Product</button><button class="ghost" onclick="closeSheet()">Cancel</button>`)}
+function photoPick(e){const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const cv=document.createElement('canvas');const sc=Math.min(1,420/img.width);
+  cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  prodPhoto=cv.toDataURL('image/jpeg',.82);
+  $('photoPrev').innerHTML=`<img src="${prodPhoto}" style="width:92px;height:70px;object-fit:cover;border-radius:11px;margin-top:9px">`;};
+ img.src=URL.createObjectURL(f)}
+function addProduct(){const n=$('pName').value.trim();if(!n)return toast('Product name likhen');
+ db.products.unshift({id:Date.now(),name:n,img:prodPhoto||'',box:Number($('pBox').value||0),carton:Number($('pCarton').value||0),stock:Number($('pStock').value||0)});
+ db.activity.unshift({icon:'box',title:'Product Added',sub:n,time:nowTime()});
+ save();closeSheet();show('products');toast('Product add ho gaya — sab phones par dikhega')}
+function productDetail(id){const p=db.products.find(x=>x.id===id);if(!p)return;prodPhoto=p.img||'';
+ openSheet(`<h3>${esc(p.name)}</h3>
+ ${p.img?`<img src="${esc(p.img)}" style="width:120px;height:90px;object-fit:cover;border-radius:13px">`:''}
+ <div class="muted" style="margin-top:8px">Box Price: <b>${money(p.box)}</b> • Cotton Rate: <b>${money(p.carton)}</b> • Stock: <b>${p.stock}</b></div>
+ <div class="warn">Price / stock change aur product remove sirf <b>Admin</b> kar sakta hai.</div>
+ <label>Box Price</label><input id="eBox" type="number" value="${p.box}">
+ <label>Cotton Rate</label><input id="eCarton" type="number" value="${p.carton}">
+ <label>Stock</label><input id="eStock" type="number" value="${p.stock}">
+ <label>Photo Change (Optional)</label><input type="file" accept="image/*" onchange="photoPick(event)"><div id="photoPrev"></div>
+ <button class="save" onclick="guard(()=>saveProduct(${id}))">Save Changes (Admin)</button>
+ <button class="ghost danger" onclick="guard(()=>deleteProduct(${id}))">Remove Product (Admin)</button>
+ <button class="ghost" onclick="closeSheet()">Close</button>`)}
+function saveProduct(id){const p=db.products.find(x=>x.id===id);
+ p.box=Number($('eBox').value||0);p.carton=Number($('eCarton').value||0);p.stock=Number($('eStock').value||0);
+ if(prodPhoto)p.img=prodPhoto;
+ save();closeSheet();render();toast('Product update ho gaya')}
+function deleteProduct(id){const p=db.products.find(x=>x.id===id);
+ if(!confirm('"'+p.name+'" remove karen?'))return;
+ db.products=db.products.filter(x=>x.id!==id);
+ db.activity.unshift({icon:'trash',title:'Product Removed',sub:p.name,time:nowTime()});
+ save();closeSheet();render();toast('Product remove ho gaya')}
+
+/* ---- Sale / Bill (multi item, stock auto kam) ---- */
+function openSale(custId){
+ if(!db.customers.length)return toast('Pehle customer add karen');
+ if(!db.products.length)return toast('Pehle product add karen');
+ openSheet(`<h3>New Sale / Bill</h3>
+ <label>Customer</label><select id="sCust">${db.customers.map(c=>`<option value="${c.id}" ${c.id===custId?'selected':''}>${esc(c.name)}${c.balance>0?' — Udhaar '+rs(c.balance):''}</option>`).join('')}</select>
+ <label>Items</label><div id="billItems"></div>
+ <button class="ghost" onclick="addBillRow()">+ Item Add Karna</button>
+ <label>Paid Amount (Rs.)</label><input id="sPaid" type="number" value="0" oninput="saleCalc()">
+ <div class="card" id="saleTotal" style="margin-top:13px"></div>
+ <button class="save" onclick="saveSale()">Save Bill</button><button class="ghost" onclick="closeSheet()">Cancel</button>`);
+ addBillRow();
+}
+function addBillRow(){
+ const d=document.createElement('div');d.className='billitem';
+ d.innerHTML=`<select onchange="saleCalc()">${db.products.map(p=>`<option value="${p.id}">${esc(p.name)} — Box ${money(p.box)} (Stock ${p.stock})</option>`).join('')}</select>
+ <input type="number" value="1" min="1" oninput="saleCalc()" placeholder="Qty">
+ <button onclick="this.parentElement.remove();saleCalc()">✕</button>`;
+ $('billItems').appendChild(d);saleCalc();
+}
+function billLines(){return [...document.querySelectorAll('#billItems .billitem')].map(r=>{
+ const p=db.products.find(x=>x.id==r.querySelector('select').value);
+ const qty=Number(r.querySelector('input').value||0);
+ return p&&qty>0?{p,qty}:null}).filter(Boolean)}
+function saleCalc(){const lines=billLines(),total=lines.reduce((a,l)=>a+l.p.box*l.qty,0);
+ const paid=Number(($('sPaid')||{}).value||0);
+ if($('saleTotal'))$('saleTotal').innerHTML=`<b style="font-size:17px">Total: ${money(total)}</b>
+ <div class="muted">Paid: ${money(paid)} • Udhaar: <b style="color:#c62828">${money(Math.max(total-paid,0))}</b></div>`;
+ return{lines,total,paid}}
+function saveSale(){const{lines,total,paid}=saleCalc();
+ if(!lines.length)return toast('Item aur quantity likhen');
+ for(const l of lines)if(l.qty>l.p.stock)return toast(l.p.name+' stock sirf '+l.p.stock+' hai');
+ const c=db.customers.find(x=>x.id==$('sCust').value),ud=Math.max(total-paid,0);
+ lines.forEach(l=>l.p.stock-=l.qty);c.balance=(c.balance||0)+ud;
+ db.sales.unshift({id:Date.now(),customerId:c.id,customer:c.name,
+  items:lines.map(l=>({name:l.p.name,qty:l.qty,rate:l.p.box})),total,paid,date:today(),time:nowTime()});
+ db.activity.unshift({icon:'cart',title:'Sale Completed',sub:c.name+' • '+money(total),time:nowTime()});
+ save();closeSheet();show('home');toast('Bill save ho gaya — Udhaar '+money(ud))}
+
+/* ---- Backup: server snapshots + PIN file ---- */
+async function serverBackups(){
+ openSheet('<h3>Server Backup</h3><p class="muted">Har save par us din ka auto backup ban jata hai.</p><div id="bkList" class="empty">Load ho raha hai…</div><button class="ghost" onclick="closeSheet()">Close</button>');
+ try{
+  const r=await fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'backups',token})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'backup list nahi mili');
+  $('bkList').outerHTML=j.backups.length?j.backups.map(b=>`<div class="setrow"><div class="si">${ICON.db}</div>
+   <div><b>Backup ${esc(b.name)}</b><small>${b.at?new Date(b.at).toLocaleString('en-GB'):''}</small></div>
+   <button class="link" onclick="restoreServerBackup('${esc(b.name)}')">Restore</button></div>`).join('')
+   :'<div class="empty">Abhi server backup nahi bana. Ek dafa kuch save karen.</div>';
+ }catch(e){$('bkList').textContent=e.message}
+}
+async function restoreServerBackup(name){
+ if(!confirm(name+' wala backup restore karen? Abhi ka data us se badal jayega.'))return;
+ try{
+  const r=await fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restore-backup',token,name})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'restore nahi hua');
+  db=j.db;localStorage.setItem('salesStockDB2',JSON.stringify(db));
+  closeSheet();render();toast('Backup restore ho gaya');
+ }catch(e){toast(e.message)}
+}
+function xorCrypt(text,pin){let o='';for(let i=0;i<text.length;i++)o+=String.fromCharCode(text.charCodeAt(i)^pin.charCodeAt(i%pin.length));return btoa(unescape(encodeURIComponent(o)))}
+function xorDecrypt(b64,pin){const o=decodeURIComponent(escape(atob(b64)));let t='';for(let i=0;i<o.length;i++)t+=String.fromCharCode(o.charCodeAt(i)^pin.charCodeAt(i%pin.length));return t}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click()}
+/* ---- Backup PIN keypad (pic jaisa) + AES-GCM secure file ---- */
+let bkPinBuf='',bkMode='download',pendingRestore=null,readyBackup=null;
+function backupDownload(){bkMode='download';bkPinBuf='';bkPinSheet()}
+function bkPinSheet(){
+ openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h3>Enter Backup PIN</h3><button class="link" onclick="closeSheet()">Cancel</button></div>
+ <p class="muted">${bkMode==='download'?'4 digits ka PIN banayen. Backup isi PIN se lock hoga — restore ke waqt yehi PIN lagega, PIN yaad rakhen.':'Backup ka PIN dalen jo backup lete waqt banaya tha.'}</p>
+ <div class="pinDots" id="bkDots">${'<i></i>'.repeat(8)}</div>
+ <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="bkKey('${n}')">${n}</button>`).join('')}
+ <button onclick="bkKey('del')">⌫</button><button onclick="bkKey('0')">0</button>
+ <button class="next" onclick="bkSubmit()">Next</button></div>`);
+ bkDots();
+}
+function bkDots(){document.querySelectorAll('#bkDots i').forEach((d,i)=>{d.style.display=i<Math.max(4,bkPinBuf.length)?'':'none';d.classList.toggle('on',i<bkPinBuf.length)})}
+function bkKey(k){if(k==='del')bkPinBuf=bkPinBuf.slice(0,-1);else if(bkPinBuf.length<8)bkPinBuf+=k;bkDots()}
+const b64enc=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const b64dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function bkKeyDerive(pin,salt){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function bkSubmit(){
+ if(bkMode==='download'){
+  if(bkPinBuf.length!==4)return toast('Backup PIN 4 digits ka rakhen');
+  try{
+   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const key=await bkKeyDerive(bkPinBuf,salt);
+   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(db)));
+   const payload=JSON.stringify({app:'sales-stock',locked:true,v:2,created:new Date().toISOString(),
+    salt:b64enc(salt),iv:b64enc(iv),data:b64enc(cipher)},null,2);
+   readyBackup={name:'sales-stock-backup-'+today()+'.json',text:payload};
+   bkPinBuf='';
+   openSheet(`<h3>Backup Tayyar Hai</h3>
+   <p class="muted">File PIN se lock ho gayi hai. Neeche wala button dabayen — mobile mein <b>Save to Files / Google Drive</b> chun kar save kar len. Restore ke waqt yehi file aur yehi PIN lagega.</p>
+   <button class="save" onclick="shareBackup()">Mobile Mein Save / Share Karna</button>
+   <button class="ghost" onclick="downloadBackupFile()">Sirf Download Karna</button>
+   <button class="ghost" onclick="closeSheet()">Cancel</button>`);
+  }catch(e){toast('Backup nahi bana — dobara try karen')}
+  return;
+ }
+ /* restore mode */
+ if(bkPinBuf.length<4)return toast('PIN dalen');
+ try{
+  const j=pendingRestore;let data;
+  if(j.v===2){
+   const key=await bkKeyDerive(bkPinBuf,b64dec(j.salt));
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(j.iv)},key,b64dec(j.data));
+   data=JSON.parse(new TextDecoder().decode(plain));
+  }else{ data=JSON.parse(xorDecrypt(j.data,bkPinBuf)); }
+  if(!data.customers||!data.products)throw new Error('bad');
+  db=data;bkPinBuf='';pendingRestore=null;
+  save();closeSheet();render();toast('Data restore ho gaya');
+ }catch(e){bkPinBuf='';bkDots();toast('PIN ghalat hai — dobara dalen')}
+}
+async function shareBackup(){
+ if(!readyBackup)return;
+ const file=new File([readyBackup.text],readyBackup.name,{type:'application/json'});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Sales Stock Backup'});
+   closeSheet();toast('Backup save/share ho gaya');return;
+  }
+  throw new Error('share nahi');
+ }catch(e){
+  if(e&&e.name==='AbortError')return; /* user ne cancel kiya */
+  downloadBackupFile();
+ }
+}
+function downloadBackupFile(){
+ if(!readyBackup)return;
+ download(readyBackup.name,readyBackup.text);
+ closeSheet();toast('Backup download ho gaya');
+}
+function restoreFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;
+ f.text().then(t=>{try{const j=JSON.parse(t);
+  if(j.locked){pendingRestore=j;bkMode='restore';bkPinBuf='';bkPinSheet();return;}
+  db=j.data||j;
+  if(!db.customers||!db.products)throw new Error('bad');
+  save();render();toast('Data restore ho gaya');
+ }catch(_){toast('Backup file sahi nahi')}})}
+function exportProducts(){download('products.json',JSON.stringify(db.products,null,2));toast('Products export ho gaye')}
+function importProducts(e){const f=e.target.files[0];e.target.value='';if(!f)return;
+ f.text().then(t=>{try{const list=JSON.parse(t);if(!Array.isArray(list))throw 0;
+  let n=0;list.forEach(p=>{if(p.name&&!db.products.some(x=>x.name.toLowerCase()===String(p.name).toLowerCase())){
+   db.products.push({id:Date.now()+n,name:String(p.name),img:p.img||'',box:Number(p.box||0),carton:Number(p.carton||0),stock:Number(p.stock||0)});n++}});
+  save();render();toast(n+' products import ho gaye');
+ }catch(_){toast('Products file sahi nahi')}})}
+function resetAll(){if(confirm('SARA data delete ho jayega (customers, products, bills). Pakka?')){
+ db=seed();db.customers=[];db.products=[];db.sales=[];db.payments=[];db.activity=[];
+ save();render();toast('Data reset ho gaya')}}
+
+/* ---- Supabase backup ---- */
+const SUPA_SQL=`create table if not exists public.sales_stock_backups (
+  id bigint generated always as identity primary key,
+  data jsonb not null,
+  created_at timestamptz default now()
+);
+alter table public.sales_stock_backups enable row level security;
+create policy "anon insert" on public.sales_stock_backups for insert to anon with check (true);
+create policy "anon select" on public.sales_stock_backups for select to anon using (true);`;
+function supaSheet(){const s=supaCfg()||{url:'',key:''};
+ openSheet(`<h3>Supabase Backup Connect</h3>
+ <p class="muted">1) Supabase project mein SQL Editor khol kar neeche wala SQL chalayen.<br>
+ 2) Project Settings → API se <b>Project URL</b> aur <b>anon public key</b> yahan dalen.<br>
+ 3) Save karte hi pehla backup Supabase par chala jayega.</p>
+ <code class="sql">${esc(SUPA_SQL)}</code>
+ <button class="ghost" onclick="navigator.clipboard.writeText(SUPA_SQL);toast('SQL copy ho gaya')">SQL Copy Karna</button>
+ <label>Supabase Project URL</label><input id="supaUrl" value="${esc(s.url)}" placeholder="https://xxxx.supabase.co">
+ <label>Anon Public Key</label><input id="supaKey" value="${esc(s.key)}" placeholder="eyJ...">
+ <button class="save" onclick="supaConnect()">Connect + Pehla Backup</button>
+ ${s.url?'<button class="ghost danger" onclick="supaDisconnect()">Supabase Disconnect</button>':''}
+ <button class="ghost" onclick="closeSheet()">Cancel</button>`);
+}
+async function supaConnect(){
+ const url=$('supaUrl').value.trim().replace(/\/$/,''),key=$('supaKey').value.trim();
+ if(!/^https:\/\/.+\.supabase\.co$/.test(url)||key.length<20)return toast('Sahi Supabase URL aur anon key dalen');
+ localStorage.setItem('salesStockSupa',JSON.stringify({url,key}));
+ closeSheet();render();await supaPush();
+}
+function supaDisconnect(){localStorage.removeItem('salesStockSupa');closeSheet();render();toast('Supabase disconnect ho gaya')}
+async function supaPush(){const s=supaCfg();if(!s)return toast('Pehle Supabase connect karen');
+ toast('Supabase par backup ja raha hai…');
+ try{
+  const r=await fetch(s.url+'/rest/v1/sales_stock_backups',{method:'POST',
+   headers:{apikey:s.key,Authorization:'Bearer '+s.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+   body:JSON.stringify({data:db})});
+  if(!r.ok)throw new Error('Supabase error '+r.status+' — SQL chala hai? Table bani hai?');
+  toast('Backup Supabase par save ho gaya');
+ }catch(e){toast(e.message)}
+}
+async function supaPull(){const s=supaCfg();if(!s)return toast('Pehle Supabase connect karen');
+ if(!confirm('Supabase ke sab se naye backup se data restore karen?'))return;
+ try{
+  const r=await fetch(s.url+'/rest/v1/sales_stock_backups?select=data,created_at&order=created_at.desc&limit=1',
+   {headers:{apikey:s.key,Authorization:'Bearer '+s.key}});
+  const j=await r.json();if(!r.ok||!j.length)throw new Error('Supabase par backup nahi mila');
+  db=j[0].data;save();render();toast('Supabase se restore ho gaya');
+ }catch(e){toast(e.message)}
+}
+/* ---- PWA: install (Chrome 3 dots wala system) + splash ---- */
+let deferredInstall=null;
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();deferredInstall=e;
+ if(!isStandalone()&&!sessionStorage.getItem('installDismissed'))$('installBar').classList.add('show');
+});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;$('installBar').classList.remove('show');toast('App install ho gayi');render()});
+function dismissInstall(){$('installBar').classList.remove('show');sessionStorage.setItem('installDismissed','1')}
+async function installApp(){
+ if(isStandalone())return toast('App pehle se installed hai');
+ if(deferredInstall){
+  deferredInstall.prompt();
+  const r=await deferredInstall.userChoice.catch(()=>null);
+  if(r&&r.outcome==='accepted'){$('installBar').classList.remove('show');deferredInstall=null}
+  return;
+ }
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ openSheet(`<h3>App Install Karna</h3>
+ <p class="muted">${ios
+  ?'iPhone par: neeche <b>Share</b> button dabayen, phir <b>Add to Home Screen</b> chun len. App home screen par ban jayegi.'
+  :'Android Chrome par: upar right side <b>3 dots (&#8942;)</b> dabayen, phir <b>Install app</b> ya <b>Add to Home screen</b> chun len. App home screen par ban jayegi, bilkul asal app ki tarah khulegi.'}</p>
+ <button class="save" onclick="closeSheet()">Theek Hai</button>`);
+}
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
+let splashGone=false;
+function hideSplash(){if(splashGone)return;splashGone=true;const sp=$('splash');sp.classList.add('hide');setTimeout(()=>sp.remove(),520)}
+setTimeout(hideSplash,5000);
+render();loadServer();
+</script>
+</body></html>
